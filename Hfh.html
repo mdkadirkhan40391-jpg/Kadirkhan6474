@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<title>Speak & Save</title>
+<style>
+  :root {
+    --bg: #f7f7f8;
+    --surface: #ffffff;
+    --text: #14161a;
+    --muted: #6b7280;
+    --accent: #2563eb;
+    --accent-text: #ffffff;
+    --border: #e2e4e8;
+    --danger: #dc2626;
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e0f12;
+      --surface: #1a1c20;
+      --text: #f2f3f5;
+      --muted: #9aa0a8;
+      --accent: #5b9bff;
+      --accent-text: #06101f;
+      --border: #2a2d33;
+      --danger: #ff6b6b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, Roboto, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px 16px 40px;
+  }
+  header { text-align: center; margin-bottom: 20px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .subtitle { font-size: 13px; color: var(--muted); margin: 0; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+  .input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px 6px 6px 12px;
+  }
+  .input-row svg { flex-shrink: 0; color: var(--muted); }
+  #textInput {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 16px;
+    padding: 10px 4px;
+    outline: none;
+  }
+  .hint { font-size: 12px; color: var(--muted); margin: 8px 2px 0; }
+  button { font: inherit; cursor: pointer; border: none; }
+  .speak-btn {
+    width: 100%;
+    margin-top: 12px;
+    background: var(--accent);
+    color: var(--accent-text);
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .speak-btn:active { opacity: 0.85; }
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .section-head h2 { font-size: 15px; margin: 0; }
+  .clear-all {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: transparent;
+    color: var(--danger);
+    font-size: 13px;
+    padding: 4px 6px;
+  }
+  #historyList {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .item-text { flex: 1; font-size: 15px; word-break: break-word; }
+  .icon-btn {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text);
+    flex-shrink: 0;
+  }
+  .icon-btn.danger { color: var(--danger); }
+  .empty { text-align: center; color: var(--muted); font-size: 14px; padding: 20px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Speak &amp; Save</h1>
+  <p class="subtitle">Type or use your keyboard's voice typing</p>
+</header>
+
+<div class="card">
+  <div class="input-row">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+    <input id="textInput" type="text" placeholder="Enter text in any language" autocomplete="off" />
+  </div>
+  <p class="hint">Tap the microphone icon on your keyboard to speak instead of typing.</p>
+
+  <button class="speak-btn" id="speakBtn">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+    <span>Speak</span>
+  </button>
+</div>
+
+<div class="card">
+  <div class="section-head">
+    <h2>History</h2>
+    <button class="clear-all" id="clearAllBtn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+      <span>Clear all</span>
+    </button>
+  </div>
+  <ul id="historyList"></ul>
+  <p class="empty" id="emptyMsg">No entries yet</p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var STORAGE_KEY = "speakSaveHistory";
+  var textInput = document.getElementById("textInput");
+  var speakBtn = document.getElementById("speakBtn");
+  var historyList = document.getElementById("historyList");
+  var clearAllBtn = document.getElementById("clearAllBtn");
+  var emptyMsg = document.getElementById("emptyMsg");
+
+  var playIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>';
+  var trashIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
+
+  function loadHistory() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) { return []; }
+  }
+  function saveHistory(list) { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); }
+
+  var history = loadHistory();
+
+  function render() {
+    historyList.innerHTML = "";
+    emptyMsg.style.display = history.length ? "none" : "block";
+
+    history.forEach(function (entry) {
+      var li = document.createElement("li");
+      li.className = "item";
+
+      var span = document.createElement("span");
+      span.className = "item-text";
+      span.textContent = entry.text;
+
+      var playBtn = document.createElement("button");
+      playBtn.className = "icon-btn";
+      playBtn.innerHTML = playIcon;
+      playBtn.setAttribute("aria-label", "Play");
+      playBtn.addEventListener("click", function () { speak(entry.text); });
+
+      var delBtn = document.createElement("button");
+      delBtn.className = "icon-btn danger";
+      delBtn.innerHTML = trashIcon;
+      delBtn.setAttribute("aria-label", "Delete");
+      delBtn.addEventListener("click", function () {
+        history = history.filter(function (e) { return e.id !== entry.id; });
+        saveHistory(history);
+        render();
+      });
+
+      li.appendChild(span);
+      li.appendChild(playBtn);
+      li.appendChild(delBtn);
+      historyList.appendChild(li);
+    });
+  }
+
+  var scriptRanges = [
+    { lang: "bn", re: /[\u0980-\u09FF]/ },
+    { lang: "hi", re: /[\u0900-\u097F]/ },
+    { lang: "ar", re: /[\u0600-\u06FF]/ },
+    { lang: "zh", re: /[\u4E00-\u9FFF]/ },
+    { lang: "ja", re: /[\u3040-\u30FF]/ },
+    { lang: "ko", re: /[\uAC00-\uD7AF]/ },
+    { lang: "ru", re: /[\u0400-\u04FF]/ },
+    { lang: "th", re: /[\u0E00-\u0E7F]/ },
+    { lang: "ta", re: /[\u0B80-\u0BFF]/ },
+    { lang: "te", re: /[\u0C00-\u0C7F]/ },
+    { lang: "en", re: /[A-Za-z]/ }
+  ];
+
+  function detectLangCode(text) {
+    for (var i = 0; i < scriptRanges.length; i++) {
+      if (scriptRanges[i].re.test(text)) return scriptRanges[i].lang;
+    }
+    return null;
+  }
+
+  function pickVoice(langCode) {
+    var voices = speechSynthesis.getVoices();
+    if (!langCode || !voices.length) return null;
+    var exact = voices.find(function (v) { return v.lang.toLowerCase().indexOf(langCode) === 0; });
+    return exact || null;
+  }
+
+  function speak(text) {
+    if (!text) return;
+    if (!("speechSynthesis" in window)) {
+      alert("Text-to-speech is not supported on this device.");
+      return;
+    }
+    speechSynthesis.cancel();
+    var utter = new SpeechSynthesisUtterance(text);
+    var langCode = detectLangCode(text);
+    var voice = pickVoice(langCode);
+    if (voice) {
+      utter.voice = voice;
+      utter.lang = voice.lang;
+    } else if (langCode) {
+      utter.lang = langCode;
+    }
+    speechSynthesis.speak(utter);
+  }
+
+  if ("speechSynthesis" in window) { speechSynthesis.onvoiceschanged = function () {}; }
+
+  function submitEntry() {
+    var text = textInput.value.trim();
+    if (!text) return;
+    speak(text);
+    history.unshift({ id: Date.now() + "-" + Math.random().toString(36).slice(2), text: text });
+    saveHistory(history);
+    render();
+    textInput.value = "";
+    textInput.focus();
+  }
+
+  speakBtn.addEventListener("click", submitEntry);
+  textInput.addEventListener("keydown", function (e) { if (e.key === "Enter") submitEntry(); });
+
+  clearAllBtn.addEventListener("click", function () {
+    if (!history.length) return;
+    if (confirm("Delete all saved entries?")) {
+      history = [];
+      saveHistory(history);
+      render();
+    }
+  });
+
+  render();
+})();
+</script>
+
+</body>
+  </html>
